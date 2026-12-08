@@ -652,6 +652,12 @@ export default class Map extends React.Component<Props, State> {
     });
   }
 
+  // Places are shown from a lower zoom level when a category is selected, as fewer places
+  // have to be loaded then.
+  getMinimalZoomLevelForFeatures(props: Props = this.props) {
+    return props.categoryId ? props.minZoomWithSetCategory : props.minZoomWithoutSetCategory;
+  }
+
   removeLayersNotVisibleInZoomLevel() {
     const map: L.Map = this.map;
     const featureLayer = this.featureLayer;
@@ -659,11 +665,7 @@ export default class Map extends React.Component<Props, State> {
 
     if (!map || !featureLayer || !accessibilityCloudTileLayer) return;
 
-    const minimalZoomLevelForFeatures = this.props.categoryId
-      ? this.props.minZoomWithSetCategory
-      : this.props.minZoomWithoutSetCategory;
-
-    if (map.getZoom() < minimalZoomLevelForFeatures && map.hasLayer(featureLayer)) {
+    if (map.getZoom() < this.getMinimalZoomLevelForFeatures() && map.hasLayer(featureLayer)) {
       // console.log('Hide feature layer...');
       map.removeLayer(featureLayer);
     }
@@ -708,10 +710,9 @@ export default class Map extends React.Component<Props, State> {
       onMoveEnd({ lat: normalizeCoordinate(lat), lon: normalizeCoordinate(lng), zoom, bbox });
     }
 
-    const minimalZoomLevelForFeatures = this.props.categoryId
-      ? this.props.minZoomWithSetCategory
-      : this.props.minZoomWithoutSetCategory;
-    const showZoomInfo = this.map ? this.map.getZoom() < minimalZoomLevelForFeatures : false;
+    const showZoomInfo = this.map
+      ? this.map.getZoom() < this.getMinimalZoomLevelForFeatures()
+      : false;
     this.setState({ showZoomInfo });
 
     this.updateTabIndexes();
@@ -724,9 +725,7 @@ export default class Map extends React.Component<Props, State> {
       const featureLayer = this.featureLayer;
       if (!map || !featureLayer) return;
 
-      let minimalZoomLevelForFeatures = this.props.minZoomWithSetCategory;
-
-      if (map.getZoom() >= minimalZoomLevelForFeatures) {
+      if (map.getZoom() >= this.getMinimalZoomLevelForFeatures(props)) {
         if (!map.hasLayer(featureLayer)) {
           // console.log('Show feature layer...');
           map.addLayer(featureLayer);
