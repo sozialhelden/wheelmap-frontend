@@ -133,6 +133,7 @@ export async function getInitialRenderContext({
   extent,
   lat,
   lon,
+  zoom,
   locale: overriddenLocaleString,
   accessibility,
   toilet,
@@ -152,6 +153,7 @@ export async function getInitialRenderContext({
   extent?: [number, number, number, number];
   lat?: number;
   lon?: number;
+  zoom?: string;
   locale?: string;
   accessibility?: string;
   toilet?: string;
@@ -232,6 +234,7 @@ export async function getInitialRenderContext({
     extent,
     lat,
     lon,
+    zoom,
     hostName: usedHostName,
     preferredLocaleString: preferredLocaleString,
     accessibilityFilter,
