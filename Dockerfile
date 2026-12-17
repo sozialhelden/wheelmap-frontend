@@ -26,8 +26,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
 
 RUN npm set progress=false && npm config set depth 0
-RUN npm ci
-RUN npm i @next/swc-linux-x64-gnu
+# Argo supplies the Verdaccio npmrc. Local builds can omit the secret.
+# Limit concurrent metadata requests to the shared registry.
+# Run dependency lifecycle scripts only after the registry token is unmounted.
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    --mount=type=cache,id=wheelmap-frontend-npm-v1,target=/root/.npm \
+    npm ci --maxsockets=4 --prefer-offline --ignore-scripts
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    --mount=type=cache,id=wheelmap-frontend-npm-v1,target=/root/.npm \
+    npm i --maxsockets=4 --ignore-scripts @next/swc-linux-x64-gnu
+RUN npm rebuild
 COPY . .
 RUN touch .env && NODE_ENV=production npm run build && npm prune --production && rm -rf ./node_modules/.cache
 
