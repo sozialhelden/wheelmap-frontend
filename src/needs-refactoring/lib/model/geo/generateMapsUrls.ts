@@ -22,12 +22,12 @@ export function generateAppleMapsUrl(feature: AnyFeature, placeName: string) {
   }&q=${encodeURIComponent(placeName)}`;
 }
 
-// see https://docs.microsoft.com/en-us/previous-versions/windows/apps/jj635237(v=win.10)
+// see https://learn.microsoft.com/en-us/bingmaps/articles/create-a-custom-map-url
 export function generateBingMapsUrl(feature: AnyFeature, placeName: string) {
   if (!feature.geometry || !Array.isArray(feature.geometry.coordinates))
     return null;
   const coords = feature.geometry.coordinates;
-  return `bingmaps:?collection=point.${coords[1]}_${
+  return `https://www.bing.com/maps?sp=point.${coords[1]}_${
     coords[0]
   }_${encodeURIComponent(placeName)}`;
 }
